@@ -48,5 +48,11 @@ flowchart TD
 | `-v` | `--version` | Visar skriptets versionsnummer och avslutar | `1.0.0` |
 | `-h` | `--help` | Visar hjälptext och flaggor | - |
 
+## Exit-koder
+- `0` – Skriptet kördes utan fel (eller inga träffar hittades).
+- `1` – Miljö-, nätverks-, data- eller filfel (t.ex. saknat `requests`-bibliotek eller timeout mot CISA).
+- `2` – Felaktig användarindata (t.ex. tomt sökord eller `--limit` mindre än 1).
+
+
 ## Exempel på körning
 ![Exempel på terminalutskrift vid sökning på Cisco](screenshot.png)
