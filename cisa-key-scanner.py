@@ -52,6 +52,16 @@ def parse_argument() -> argparse.Namespace:
     )
     return parser.parse_args()
 
+def hamta_sarbarheter(url: str) -> list:
+     import requests
+     try:
+         svar = requests.get(url, timeout=15)
+         svar.raise_for_status()
+         return svar.json().get("vulnerabilities", [])
+     except Exception as fel:
+          print(f"Fel vid hämtning av sårbarheter: {fel}", file=sys.stderr)
+          sys.exit(1)
+
 def main() -> None:
     verifiera_miljo()
     args = parse_argument()
@@ -72,8 +82,38 @@ def main() -> None:
     if not sokord:
             print("Fel: Sökordet kan inte vara tomt eller bara mellanslag.", file=sys.stderr)
             sys.exit(2)
-    print(f"Miljö och indata OK! Redo att söka efter '{sokord}' (max {args.limit} träffar).")
+    print(f"\nHämtar aktuell sårbarhetsdata från CISA för '{sokord}'...")
+    sarbarheter = hamta_sarbarheter(CISA_KEV_URL)
+
+    sokord_gemener =sokord.lower()
+    traffar = [
+         item
+        for item in sarbarheter
+        if sokord_gemener in item.get("product", "").lower()
+        or sokord_gemener in item.get("vendorProject", "").lower()
+    ]
+
+    antal = len(traffar)
+    if antal == 0:
+        print(f"Inga aktivt utnyttjade sårbarheter hittades för '{sokord}'.")
+        sys.exit(0)
+
+    traffar_sorterade = sorted(traffar, key=lambda x: x.get("dateAdded", ""), reverse=True)
+    aktuella = traffar_sorterade[: args.limit]
+
+    print(f"Hittade {antal} träffar för '{sokord}'! (Visar de {len(aktuella)} mest aktuella)\n")
+
+    for t in aktuella:
+        rad = (
+            f"CVE: {t.get('cveID', 'N/A')} | Tillagd: {t.get('dateAdded', 'N/A')}\n"
+            f"Produkt: {t.get('vendorProject', 'N/A')} - {t.get('product', 'N/A')}\n"
+            f"Hot: {t.get('vulnerabilityName', 'N/A')}\n"
+            f"Åtgärd: {t.get('requiredAction', 'N/A')}\n"
+        )
+        print(rad)
+
     sys.exit(0)
+
 
 if __name__ == "__main__":
     main()
