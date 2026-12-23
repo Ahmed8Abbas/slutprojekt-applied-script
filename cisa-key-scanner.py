@@ -1,5 +1,6 @@
 import argparse
 import os
+import re
 import sys
 
 __version__ = "1.0.0"
@@ -62,6 +63,10 @@ def hamta_sarbarheter(url: str) -> list:
           print(f"Fel vid hämtning av sårbarheter: {fel}", file=sys.stderr)
           sys.exit(1)
 
+def tvatta_filnamn(text:str) -> str:
+    rensad = re.sub(r"[^a-zA-Z0-9_-]", "_", text)
+    return re.sub(r"_+", "_", rensad).strip("_") or "sokning"
+
 def main() -> None:
     verifiera_miljo()
     args = parse_argument()
@@ -101,17 +106,30 @@ def main() -> None:
     traffar_sorterade = sorted(traffar, key=lambda x: x.get("dateAdded", ""), reverse=True)
     aktuella = traffar_sorterade[: args.limit]
 
+    saker_filnamn = f"rapport_{tvatta_filnamn(sokord_gemener)}.txt"
+
     print(f"Hittade {antal} träffar för '{sokord}'! (Visar de {len(aktuella)} mest aktuella)\n")
 
-    for t in aktuella:
-        rad = (
-            f"CVE: {t.get('cveID', 'N/A')} | Tillagd: {t.get('dateAdded', 'N/A')}\n"
-            f"Produkt: {t.get('vendorProject', 'N/A')} - {t.get('product', 'N/A')}\n"
-            f"Hot: {t.get('vulnerabilityName', 'N/A')}\n"
-            f"Åtgärd: {t.get('requiredAction', 'N/A')}\n"
-        )
-        print(rad)
+    try: 
+        with open(saker_filnamn, "w", encoding="utf-8") as fil:
+            fil.write(f"Sårbarhetsrapport för: {sokord.upper()} (De {len(aktuella)} mest aktuella)\n")
+            fil.write(f"Totalt antal träffar i databasen: {antal}\n")
+            fil.write("=" * 60 + "\n\n")
 
+            for t in aktuella:
+                rad = (
+                    f"CVE: {t.get('cveID', 'N/A')} | Tillagd: {t.get('dateAdded', 'N/A')}\n"
+                    f"Produkt: {t.get('vendorProject', 'N/A')} - {t.get('product', 'N/A')}\n"
+                    f"Hot: {t.get('vulnerabilityName', 'N/A')}\n"
+                    f"Åtgärd: {t.get('requiredAction', 'N/A')}\n"
+                )
+                print(rad)
+                fil.write(rad + "\n")
+    except OSError as fel:
+        print(f"Filfel: Kunde inte skriva rapporten till '{saker_filnamn}' ({fel}).", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"Klart! Rapporten har sparats i filen '{saker_filnamn}'.")
     sys.exit(0)
 
 
