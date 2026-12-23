@@ -1,6 +1,7 @@
 import argparse
 import os
 import re
+from datetime import datetime
 import sys
 
 __version__ = "1.0.0"
@@ -114,6 +115,7 @@ def main() -> None:
         with open(saker_filnamn, "w", encoding="utf-8") as fil:
             fil.write(f"Sårbarhetsrapport för: {sokord.upper()} (De {len(aktuella)} mest aktuella)\n")
             fil.write(f"Totalt antal träffar i databasen: {antal}\n")
+            fil.write(f"Skannad: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
             fil.write("=" * 60 + "\n\n")
 
             for t in aktuella:
