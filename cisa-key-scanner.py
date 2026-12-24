@@ -69,8 +69,8 @@ def tvatta_filnamn(text:str) -> str:
     return re.sub(r"_+", "_", rensad).strip("_") or "sokning"
 
 def main() -> None:
-    verifiera_miljo()
     args = parse_argument()
+    verifiera_miljo()
 
     if args.limit < 1:
         print ("Fel: Begränsningen måste vara minst 1.", file=sys.stderr)
