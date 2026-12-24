@@ -53,6 +53,15 @@ flowchart TD
 - `1` – Miljö-, nätverks-, data- eller filfel (t.ex. saknat `requests`-bibliotek eller timeout mot CISA).
 - `2` – Felaktig användarindata (t.ex. tomt sökord eller `--limit` mindre än 1).
 
+## Köra tester (pytest)
+1. Installera `pytest`:
+   ```bash
+   pip install pytest
+   ```
+2. Kör testsviten (utan krav på internetuppkoppling):
+   ```bash
+   pytest
+
 
 ## Exempel på körning
 ![Exempel på terminalutskrift vid sökning på Cisco](screenshot.png)
