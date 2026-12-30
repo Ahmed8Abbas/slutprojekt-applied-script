@@ -11,9 +11,10 @@ Verktyget är byggt för att snabbt ge IT- och säkerhetspersonal en överblick 
 ## Flödesschema
 ```mermaid
 flowchart TD
-    A[Start] --> B[Verifiera miljö: Python 3.8+, requests & skrivrättigheter]
-    B --> C[Läs in CLI-flaggor eller fråga efter sökord]
-    C --> D{Giltig indata?}
+    A[Start] --> B[Läs in CLI-flaggor eller fråga efter sökord]
+    B -->    C{Miljö OK? Python 3.8+, requests & skrivrättigheter}
+    C -- Nej --> C1[Skriv felmeddelande & avsluta exit 1]
+    C -- Ja --> D{Giltig indata?}
     D -- Nej --> E[Skriv felmeddelande & avsluta exit 2]
     D -- Ja --> F[Hämta KEV JSON-data från CISA]
     F --> G[Filtrera på sökord & sortera nyast först]
@@ -53,6 +54,8 @@ flowchart TD
 - `1` – Miljö-, nätverks-, data- eller filfel (t.ex. saknat `requests`-bibliotek eller timeout mot CISA).
 - `2` – Felaktig användarindata (t.ex. tomt sökord eller `--limit` mindre än 1).
 
+> **Tips:** Utan `-l` / `--limit` visas de **3** nyaste sårbarheterna. Det finns ingen maxgräns, anger du ett större tal än antalet träffar visas helt enkelt alla. Skriver du t.ex. `-s Cisco -l` kommer skriptet att ge `sys.exit(2)` eftersom det förväntar sig ett positivt heltal (1 eller mer). Dessutom söker skriptet efter en produkt eller leverantör åt gången (söker du på t.ex. `"Microsoft Cisco"` letar den efter exakt den frasen och ger `0` träffar).
+
 ## Köra tester (pytest)
 1. Installera `pytest`:
    ```bash
@@ -61,7 +64,7 @@ flowchart TD
 2. Kör testsviten (utan krav på internetuppkoppling):
    ```bash
    pytest
-
+   ```
 
 ## Exempel på körning
 ![Exempel på terminalutskrift vid sökning på Cisco](screenshot.png)
